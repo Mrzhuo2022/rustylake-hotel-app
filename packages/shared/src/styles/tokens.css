@@ -1,0 +1,130 @@
+/* ============================================================
+ *  锈湖旅馆 · 餐厅 ——  设计 Token（迁移自 Phase 1）
+ *  配色：陈年牛皮纸 + 深墨色，点缀深褐血迹
+ *  字体：ZCOOL XiaoWei / Noto Serif SC + Caveat / Kalam + 系统衬线
+ *  质感：纸张纤维纹 + 墨水晕染 + 手绘抖动边框
+ *
+ *  使用：@import '@rustylake/shared/styles/tokens.css';
+ * ============================================================ */
+
+:root {
+  /* 牛皮纸色阶 */
+  --paper: #ede2c8; /* 主纸色，米黄 */
+  --paper-2: #e3d6b6; /* 略深 */
+  --paper-3: #d9c9a3; /* 卡片底 */
+  --paper-shade: #c4b393; /* 阴影色 */
+  --paper-dark: #b8a682; /* 老旧污渍 */
+
+  /* 墨色 */
+  --ink: #2a2418; /* 主墨色（近黑褐）*/
+  --ink-2: #3d3625; /* 次墨 */
+  --ink-3: #5a5040; /* 灰墨，正文 */
+  --ink-faint: #8a7e66; /* 淡墨，辅助文字 */
+
+  /* 点缀（极克制）*/
+  --sepia: #6b5a3a; /* 深褐 */
+  --blood: #5c2a1a; /* 血迹褐红，仅用于印章/危险提示 */
+  --blood-bright: #8a3a22; /* 略亮的血色，用于强调 */
+  --blood-faint: rgba(92, 42, 26, 0.12);
+
+  /* 状态色（后厨看板用，仍属克制色系）*/
+  --state-pending: #8a3a22;
+  --state-cooking: #6b5a3a;
+  --state-ready: #3d3625;
+  --state-served: #8a7e66;
+
+  --shadow: 0 4px 16px rgba(60, 45, 25, 0.25);
+  --shadow-2: 0 8px 28px rgba(60, 45, 25, 0.35);
+
+  /* 字体 */
+  --serif: 'Noto Serif SC', 'Songti SC', 'SimSun', Georgia, serif;
+  --display: 'ZCOOL XiaoWei', 'Noto Serif SC', 'STKaiti', 'KaiTi', serif;
+  --hand-en: 'Caveat', 'Kalam', 'Segoe Script', cursive;
+  --hand: 'Kalam', 'Caveat', 'Noto Serif SC', cursive;
+}
+
+/* ---------- 全局基底（迁移自 Phase 1） ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100vh;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 16px;
+  line-height: 1.75;
+  letter-spacing: 0.02em;
+  overflow-x: hidden;
+  position: relative;
+  /* 牛皮纸纤维纹理：多重渐变模拟 */
+  background-image: radial-gradient(circle at 20% 30%, rgba(120, 95, 55, 0.06) 0, transparent 40%),
+    radial-gradient(circle at 80% 70%, rgba(90, 70, 40, 0.05) 0, transparent 45%),
+    radial-gradient(circle at 50% 10%, rgba(150, 120, 70, 0.04) 0, transparent 50%),
+    radial-gradient(circle at 15% 80%, rgba(100, 75, 40, 0.08) 0, transparent 8%),
+    radial-gradient(circle at 70% 20%, rgba(110, 80, 45, 0.06) 0, transparent 6%),
+    radial-gradient(circle at 40% 60%, rgba(95, 70, 35, 0.05) 0, transparent 7%),
+    linear-gradient(180deg, var(--paper), var(--paper-2));
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+input,
+textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ---------- 通用图标（手绘 SVG） ---------- */
+.icon {
+  filter: url(#sketch);
+  flex-shrink: 0;
+}
+
+/* ---------- 暗角 + 噪点叠层 ---------- */
+.atmosphere {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 40%, rgba(40, 30, 15, 0.18) 100%);
+}
+.grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.35;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/><feColorMatrix values='0 0 0 0 0.2  0 0 0 0 0.15  0 0 0 0 0.08  0 0 0 0.08 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001s !important;
+    transition-duration: 0.001s !important;
+  }
+}

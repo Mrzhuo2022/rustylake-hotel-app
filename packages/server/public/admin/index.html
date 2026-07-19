@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#2a2418" />
+    <title>锈湖旅馆 · 后台</title>
+    <meta name="description" content="锈湖旅馆桌位与扫码点餐后台。" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Noto+Serif+SC:wght@400;600;900&family=ZCOOL+XiaoWei&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/admin/admin.css" />
+  </head>
+  <body>
+    <div class="paper-grain" aria-hidden="true"></div>
+
+    <main class="shell">
+      <section id="login-view" class="login-view" hidden>
+        <form id="login-form" class="login-panel">
+          <div class="owl-mark" aria-hidden="true">RL</div>
+          <p class="eyebrow">Staff Access · 员工通道</p>
+          <h1>锈湖旅馆后台</h1>
+          <p class="login-copy">桌位、二维码与扫码点餐入口由此管理。</p>
+          <label for="passphrase">员工口令</label>
+          <input id="passphrase" name="passphrase" type="password" autocomplete="current-password" required />
+          <p id="login-error" class="form-error" role="alert"></p>
+          <button class="button button--primary" type="submit">进入后台</button>
+        </form>
+      </section>
+
+      <section id="admin-view" hidden>
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Rusty Lake Hotel · Admin</p>
+            <h1>员工控制台</h1>
+          </div>
+          <div class="topbar-actions">
+            <a id="kitchen-link" class="button button--quiet" href="http://localhost:5174/">后厨看板</a>
+            <button id="logout-button" class="button button--quiet" type="button">退出</button>
+          </div>
+        </header>
+
+        <nav class="tabs" aria-label="后台视图">
+          <button class="tab is-active" data-view="tables" type="button">桌位管理</button>
+          <button class="tab" data-view="dishes" type="button">菜品管理</button>
+          <button class="tab" data-view="categories" type="button">分类管理</button>
+          <button class="tab" data-view="settings" type="button">扫码设置</button>
+        </nav>
+
+        <section id="tables-panel" class="panel-view">
+          <div class="summary-bar">
+            <div class="summary-stat">
+              <span>全部桌位</span>
+              <strong id="table-count">0</strong>
+            </div>
+            <div class="summary-stat">
+              <span>启用中</span>
+              <strong id="active-count">0</strong>
+            </div>
+            <div class="summary-url">
+              <span>二维码入口</span>
+              <code id="base-url-label">未设置</code>
+            </div>
+            <div class="summary-actions">
+              <button id="export-qr-zip" class="button button--quiet" type="button" title="下载全部启用桌位的二维码 SVG 压缩包">导出 ZIP</button>
+              <button id="print-qr" class="button button--quiet" type="button" title="打开可打印的二维码页">打印页</button>
+              <button id="new-table-button" class="button button--primary" type="button">新建桌位</button>
+            </div>
+          </div>
+
+          <div id="table-error" class="notice notice--error" hidden></div>
+          <div id="table-loading" class="empty-state">正在读取桌位记录...</div>
+          <div id="table-empty" class="empty-state" hidden>尚无桌位，请先新建。</div>
+          <div id="table-list" class="table-list" aria-live="polite"></div>
+        </section>
+
+        <section id="dishes-panel" class="panel-view" hidden>
+          <div class="summary-bar summary-bar--dishes">
+            <div class="summary-stat">
+              <span>全部菜品</span>
+              <strong id="dish-count">0</strong>
+            </div>
+            <div class="summary-stat">
+              <span>在售</span>
+              <strong id="dish-active-count">0</strong>
+            </div>
+            <div class="summary-stat">
+              <span>已下架</span>
+              <strong id="dish-off-count">0</strong>
+            </div>
+            <div class="dish-filters">
+              <select id="dish-filter-category" aria-label="按分类筛选">
+                <option value="">全部分类</option>
+              </select>
+              <select id="dish-filter-active" aria-label="按状态筛选">
+                <option value="">全部状态</option>
+                <option value="1">在售</option>
+                <option value="0">已下架</option>
+              </select>
+              <input id="dish-filter-q" type="search" placeholder="搜索名称 / ID" maxlength="40" />
+            </div>
+            <button id="new-dish-button" class="button button--primary" type="button">新建菜品</button>
+          </div>
+
+          <div id="dish-error" class="notice notice--error" hidden></div>
+          <div id="dish-loading" class="empty-state" hidden>正在读取菜品...</div>
+          <div id="dish-empty" class="empty-state" hidden>没有符合条件的菜品。</div>
+          <div id="dish-list" class="dish-list" aria-live="polite"></div>
+        </section>
+
+        <section id="categories-panel" class="panel-view" hidden>
+          <div class="summary-bar summary-bar--categories">
+            <div class="summary-stat">
+              <span>全部分类</span>
+              <strong id="cat-count">0</strong>
+            </div>
+            <div class="summary-stat">
+              <span>含隐藏</span>
+              <strong id="cat-secret-count">0</strong>
+            </div>
+            <div class="cat-hint">
+              拖动 <span class="drag-handle-demo">⠿</span> 调整分类顺序，住客端菜单将按此顺序展示。
+            </div>
+            <button id="new-category-button" class="button button--primary" type="button">新建分类</button>
+          </div>
+
+          <div id="cat-error" class="notice notice--error" hidden></div>
+          <div id="cat-loading" class="empty-state" hidden>正在读取分类...</div>
+          <div id="cat-empty" class="empty-state" hidden>尚无分类，请先新建。</div>
+          <div id="cat-list" class="cat-list" aria-live="polite"></div>
+        </section>
+
+        <section id="settings-panel" class="panel-view" hidden>
+          <form id="settings-form" class="settings-panel">
+            <p class="eyebrow">QR Destination · 扫码目标</p>
+            <h2>住客点餐地址</h2>
+            <p>
+              二维码内容为此地址加上 <code>?room=桌位号</code>。请填写手机实际能访问的局域网地址或域名，不能使用只有服务器本机能识别的地址。
+            </p>
+            <label for="guest-base-url">guest_base_url</label>
+            <input
+              id="guest-base-url"
+              name="guest_base_url"
+              type="url"
+              placeholder="例如 http://192.168.1.20:5173"
+              required
+            />
+            <p id="settings-example" class="settings-example"></p>
+            <p id="settings-error" class="form-error" role="alert"></p>
+            <div class="settings-actions">
+              <button class="button button--primary" type="submit">保存扫码地址</button>
+              <span id="settings-saved" class="saved-message" hidden>已保存</span>
+            </div>
+          </form>
+        </section>
+      </section>
+    </main>
+
+    <dialog id="table-dialog" class="dialog">
+      <form id="table-form" method="dialog">
+        <div class="dialog-head">
+          <div>
+            <p class="eyebrow">Table Record</p>
+            <h2 id="dialog-title">新建桌位</h2>
+          </div>
+          <button class="icon-button" type="button" data-close-dialog aria-label="关闭">×</button>
+        </div>
+        <input id="table-id" type="hidden" />
+        <label for="table-code">桌位号码</label>
+        <input id="table-code" type="text" maxlength="32" placeholder="例如 207 或 VIP-1" required />
+        <label for="table-label">桌位说明</label>
+        <input id="table-label" type="text" maxlength="60" placeholder="例如 二楼窗边双人座" />
+        <label for="table-seats">座位数</label>
+        <input id="table-seats" type="number" min="1" max="99" value="2" required />
+        <p id="table-form-error" class="form-error" role="alert"></p>
+        <div class="dialog-actions">
+          <button class="button button--quiet" type="button" data-close-dialog>取消</button>
+          <button class="button button--primary" type="submit">保存</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="qr-dialog" class="dialog qr-dialog">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">Scan to Order</p>
+          <h2 id="qr-title">桌位二维码</h2>
+        </div>
+        <button class="icon-button" type="button" data-close-qr aria-label="关闭">×</button>
+      </div>
+      <div class="qr-preview">
+        <img id="qr-image" alt="桌位点餐二维码" />
+      </div>
+      <code id="qr-url" class="qr-url"></code>
+      <p class="qr-hint">住客扫码后，桌位号码会自动带入点餐端并锁定。</p>
+      <div class="dialog-actions dialog-actions--spread">
+        <button id="copy-qr-url" class="button button--quiet" type="button">复制链接</button>
+        <a id="download-qr" class="button button--primary" download>下载 SVG</a>
+      </div>
+    </dialog>
+
+    <dialog id="category-dialog" class="dialog category-dialog">
+      <form id="category-form" method="dialog">
+        <div class="dialog-head">
+          <div>
+            <p class="eyebrow">Category</p>
+            <h2 id="cat-dialog-title">新建分类</h2>
+          </div>
+          <button class="icon-button" type="button" data-close-cat aria-label="关闭">×</button>
+        </div>
+        <input id="cat-edit-key" type="hidden" />
+
+        <div class="form-grid">
+          <div>
+            <label for="cat-key">分类 Key</label>
+            <input id="cat-key" type="text" maxlength="32" placeholder="例如 signature 或 seasonal" autocomplete="off" />
+            <p class="field-hint">仅新建可填；小写字母、数字、连字符。留空则从名称生成。</p>
+          </div>
+          <div>
+            <label for="cat-label">名称</label>
+            <input id="cat-label" type="text" maxlength="40" required placeholder="例如 招牌" />
+          </div>
+          <div>
+            <label for="cat-subtitle">副标题（英文，可选）</label>
+            <input id="cat-subtitle" type="text" maxlength="60" placeholder="例如 Chef's Secrets" />
+          </div>
+          <div>
+            <label for="cat-sort">排序</label>
+            <input id="cat-sort" type="number" min="0" max="9999" value="0" />
+          </div>
+          <div class="check-row">
+            <label class="check-label"><input id="cat-secret" type="checkbox" /> 隐藏分类（连点 logo 解锁）</label>
+          </div>
+        </div>
+
+        <p id="cat-form-error" class="form-error" role="alert"></p>
+        <div class="dialog-actions">
+          <button class="button button--quiet" type="button" data-close-cat>取消</button>
+          <button class="button button--primary" type="submit">保存</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="dish-dialog" class="dialog dish-dialog">
+      <form id="dish-form" method="dialog">
+        <div class="dialog-head">
+          <div>
+            <p class="eyebrow">Menu Item</p>
+            <h2 id="dish-dialog-title">新建菜品</h2>
+          </div>
+          <button class="icon-button" type="button" data-close-dish aria-label="关闭">×</button>
+        </div>
+        <input id="dish-edit-id" type="hidden" />
+
+        <div class="form-grid">
+          <div>
+            <label for="dish-id">菜品 ID</label>
+            <input id="dish-id" type="text" maxlength="48" placeholder="例如 signature-deer" autocomplete="off" />
+            <p class="field-hint">仅新建可填；小写字母、数字、连字符。留空则从名称生成。</p>
+          </div>
+          <div>
+            <label for="dish-name">名称</label>
+            <input id="dish-name" type="text" maxlength="80" required placeholder="例如 鹿先生 · 红酒慢炖肩肉" />
+          </div>
+          <div>
+            <label for="dish-category">分类</label>
+            <select id="dish-category" required></select>
+          </div>
+          <div>
+            <label for="dish-price">价格（元）</label>
+            <input id="dish-price" type="number" min="0" max="999999" step="1" value="68" required />
+          </div>
+          <div>
+            <label for="dish-tag">标签</label>
+            <input id="dish-tag" type="text" maxlength="32" placeholder="例如 主厨私藏 / 冷盘" />
+          </div>
+          <div class="icon-field">
+            <label for="dish-icon">图标</label>
+            <input id="dish-icon" type="hidden" value="plate" />
+            <div class="icon-picker">
+              <div class="icon-picker__preview" id="icon-preview" aria-live="polite">
+                <div class="icon-picker__preview-art" id="icon-preview-art"></div>
+                <div class="icon-picker__preview-meta">
+                  <strong id="icon-preview-name">plate</strong>
+                  <span>点击下方缩略图切换 · 住客端同款手绘插画</span>
+                </div>
+              </div>
+              <div class="icon-picker__grid" id="icon-picker-grid" role="listbox" aria-label="菜品图标"></div>
+            </div>
+          </div>
+          <div>
+            <label for="dish-sort">排序</label>
+            <input id="dish-sort" type="number" min="0" max="9999" value="0" />
+          </div>
+          <div class="check-row">
+            <label class="check-label"><input id="dish-active" type="checkbox" checked /> 在售</label>
+            <label class="check-label"><input id="dish-secret" type="checkbox" /> 隐藏菜单</label>
+          </div>
+        </div>
+
+        <label for="dish-desc">描述</label>
+        <textarea id="dish-desc" rows="3" maxlength="600" required placeholder="写给客人的菜单文案"></textarea>
+        <label for="dish-story">小传（可选）</label>
+        <textarea id="dish-story" rows="2" maxlength="600" placeholder="招牌菜彩蛋小传"></textarea>
+
+        <p id="dish-form-error" class="form-error" role="alert"></p>
+        <div class="dialog-actions">
+          <button class="button button--quiet" type="button" data-close-dish>取消</button>
+          <button class="button button--primary" type="submit">保存</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/admin/admin.js"></script>
+  </body>
+</html>

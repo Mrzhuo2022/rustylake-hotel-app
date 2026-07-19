@@ -1,0 +1,19 @@
+{
+  "name": "锈湖旅馆 · 后厨看板",
+  "short_name": "锈湖后厨",
+  "description": "锈湖旅馆后厨接单看板。",
+  "id": "/kitchen/",
+  "start_url": "/kitchen/?source=pwa",
+  "scope": "/kitchen/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1a1410",
+  "theme_color": "#1a1410",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

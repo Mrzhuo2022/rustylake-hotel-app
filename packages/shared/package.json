@@ -1,0 +1,19 @@
+{
+  "name": "@rustylake/shared",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./icons": "./src/icons.js",
+    "./sfx": "./src/sfx.js",
+    "./api": "./src/api.js",
+    "./constants": "./src/constants.js",
+    "./styles/tokens.css": "./src/styles/tokens.css",
+    "./styles/filters.svg": "./src/styles/filters.svg"
+  },
+  "scripts": {
+    "build": "echo \"shared 是纯源码包，无需构建\""
+  }
+}

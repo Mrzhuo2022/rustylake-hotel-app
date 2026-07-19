@@ -1,0 +1,30 @@
+{
+  "name": "rustylake-hotel-app",
+  "version": "2.0.0",
+  "private": true,
+  "description": "锈湖旅馆 · 餐厅",
+  "workspaces": [
+    "packages/shared",
+    "packages/server",
+    "packages/guest",
+    "packages/kitchen"
+  ],
+  "scripts": {
+    "dev:server": "npm --workspace @rustylake/server run dev",
+    "dev:guest": "npm --workspace @rustylake/guest run dev",
+    "dev:kitchen": "npm --workspace @rustylake/kitchen run dev",
+    "dev:all": "concurrently -n server,guest,kitchen -c green,cyan,magenta \"npm:dev:server\" \"npm:dev:guest\" \"npm:dev:kitchen\"",
+    "build": "npm --workspace @rustylake/shared run build && npm --workspace @rustylake/guest run build && npm --workspace @rustylake/kitchen run build",
+    "start": "npm --workspace @rustylake/server run start",
+    "test": "npm --workspace @rustylake/server test",
+    "seed": "npm --workspace @rustylake/server run seed",
+    "icons": "node scripts/gen-icons.mjs packages/guest packages/kitchen",
+    "install:all": "npm install"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

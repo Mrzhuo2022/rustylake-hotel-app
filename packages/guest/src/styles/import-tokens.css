@@ -1,0 +1,2 @@
+/* 入口：导入 shared 的 design tokens */
+@import '@rustylake/shared/styles/tokens.css';
