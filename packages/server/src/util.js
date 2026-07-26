@@ -339,11 +339,10 @@ export function formatOrders(orders) {
   return orders.map((o) => formatOrder(o, itemsMap.get(o.id) || []));
 }
 
-/** 取客户端 IP：优先 X-Forwarded-For 第一段（需 trust proxy），否则 socket */
+/**
+ * 取客户端 IP：直接用 req.ip（Express 按 trust proxy 设置解析 XFF）。
+ * 不要手动读 X-Forwarded-For —— 未经代理校验的头可被伪造，用于绕过限流。
+ */
 export function clientIp(req) {
-  const xff = req.headers['x-forwarded-for'];
-  if (typeof xff === 'string' && xff.length) {
-    return xff.split(',')[0].trim();
-  }
   return req.ip || req.socket?.remoteAddress || 'unknown';
 }

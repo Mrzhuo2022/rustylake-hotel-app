@@ -31,6 +31,7 @@ const { errorHandler } = await import('../src/util.js');
 
 let app;
 let server;
+let baseUrl = '';
 let cookie = '';
 
 function buildApp() {
@@ -46,7 +47,7 @@ function buildApp() {
 }
 
 async function login() {
-  const res = await fetch('http://localhost:8792/api/kitchen/login', {
+  const res = await fetch(`${baseUrl}/api/kitchen/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ passphrase: 'rusty-lake-1932' }),
@@ -59,7 +60,7 @@ async function login() {
 async function req(method, path, { body, cookie: ck, headers = {} } = {}) {
   const h = { 'Content-Type': 'application/json', ...headers };
   if (ck) h.Cookie = ck;
-  const res = await fetch(`http://localhost:8792${path}`, {
+  const res = await fetch(`${baseUrl}${path}`, {
     method,
     headers: h,
     body: body ? JSON.stringify(body) : undefined,
@@ -84,7 +85,9 @@ describe('SSE 实时推送', () => {
       .run('sse-test-dish', '测试菜', 'signature', 100, null, 'plate', 'x', 0, 1, 1);
 
     app = buildApp();
-    server = app.listen(8792);
+    // listen(0) 取随机可用端口，避免固定端口冲突/落入系统保留端口段
+    await new Promise((resolve) => { server = app.listen(0, resolve); });
+    baseUrl = `http://localhost:${server.address().port}`;
     await login();
   });
 
@@ -95,12 +98,12 @@ describe('SSE 实时推送', () => {
   });
 
   test('未登录订阅 kitchen → 401', async () => {
-    const res = await fetch('http://localhost:8792/api/stream/kitchen');
+    const res = await fetch(`${baseUrl}/api/stream/kitchen`);
     assert.equal(res.status, 401);
   });
 
   test('登录订阅 kitchen → SSE 头 + connected', async () => {
-    const res = await fetch('http://localhost:8792/api/stream/kitchen', {
+    const res = await fetch(`${baseUrl}/api/stream/kitchen`, {
       headers: { Cookie: cookie, Accept: 'text/event-stream' },
     });
     assert.equal(res.status, 200);
@@ -115,7 +118,7 @@ describe('SSE 实时推送', () => {
 
   test('下单 → kitchen 流收到 order:new', async () => {
     // 先打开 kitchen 流
-    const streamRes = await fetch('http://localhost:8792/api/stream/kitchen', {
+    const streamRes = await fetch(`${baseUrl}/api/stream/kitchen`, {
       headers: { Cookie: cookie },
     });
     const reader = streamRes.body.getReader();
@@ -141,7 +144,7 @@ describe('SSE 实时推送', () => {
   });
 
   test('流转状态 → kitchen 流收到 order:update', async () => {
-    const streamRes = await fetch('http://localhost:8792/api/stream/kitchen', {
+    const streamRes = await fetch(`${baseUrl}/api/stream/kitchen`, {
       headers: { Cookie: cookie },
     });
     const reader = streamRes.body.getReader();
@@ -173,7 +176,7 @@ describe('SSE 实时推送', () => {
     assert.ok(guestCookie, '应能通过 history 请求种下 session cookie');
 
     // 用同一 session 订阅 SSE
-    const streamRes = await fetch('http://localhost:8792/api/stream/orders', {
+    const streamRes = await fetch(`${baseUrl}/api/stream/orders`, {
       headers: { Cookie: guestCookie },
     });
     assert.equal(streamRes.status, 200);

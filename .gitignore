@@ -12,6 +12,7 @@ build/
 *.sqlite-journal
 *.db
 packages/server/data/
+packages/server/data-test-*/
 
 # 环境变量
 .env

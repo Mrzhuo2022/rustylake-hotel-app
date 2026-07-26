@@ -31,6 +31,7 @@ const kitchenRoutes = (await import('../src/routes/kitchen.js')).default;
 const { errorHandler } = await import('../src/util.js');
 
 let app;
+let baseUrl = '';
 let cookieHeader = '';
 
 function buildApp() {
@@ -47,7 +48,7 @@ function buildApp() {
 async function req(method, path, { body, cookie } = {}) {
   const headers = { 'Content-Type': 'application/json' };
   if (cookie) headers.Cookie = cookie;
-  const res = await fetch(`http://localhost:8790${path}`, {
+  const res = await fetch(`${baseUrl}${path}`, {
     method,
     headers,
     body: body ? JSON.stringify(body) : undefined,
@@ -68,8 +69,9 @@ describe('admin 路由', () => {
     getDb(); // 触发建表
     app = buildApp();
     await new Promise((resolve) => {
-      server = app.listen(8790, resolve);
+      server = app.listen(0, resolve);
     });
+    baseUrl = `http://localhost:${server.address().port}`;
     // 登录拿 cookie（用默认口令）
     const r = await req('POST', '/api/kitchen/login', { body: { passphrase: 'rusty-lake-1932' } });
     const sc = r.body; // fetch 拿不到 set-cookie，这里用直接调
@@ -84,7 +86,7 @@ describe('admin 路由', () => {
   // fetch 在 Node 20+ 的 undici 暴露 set-cookie；手动用一个 cookie jar
   let cookie = '';
   async function login() {
-    const res = await fetch('http://localhost:8790/api/kitchen/login', {
+    const res = await fetch(`${baseUrl}/api/kitchen/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ passphrase: 'rusty-lake-1932' }),
@@ -254,7 +256,7 @@ describe('admin 路由', () => {
       await req('PATCH', `/api/admin/tables/${t1.id}`, { cookie, body: { is_active: true } });
     }
 
-    const res = await fetch('http://localhost:8790/api/admin/tables/qr.zip?active=1', {
+    const res = await fetch(`${baseUrl}/api/admin/tables/qr.zip?active=1`, {
       headers: { Cookie: cookie },
     });
     const buf = Buffer.from(await res.arrayBuffer());
@@ -398,7 +400,7 @@ describe('分类管理', () => {
   async function req(method, path, { body } = {}) {
     const headers = { 'Content-Type': 'application/json' };
     if (cookie) headers.Cookie = cookie;
-    const res = await fetch(`http://localhost:8791${path}`, {
+    const res = await fetch(`${baseUrl}${path}`, {
       method,
       headers,
       body: body ? JSON.stringify(body) : undefined,
@@ -420,9 +422,10 @@ describe('分类管理', () => {
     const { getDb: getDb2 } = await import('../src/db.js');
     getDb2(); // 建表
     app = buildApp();
-    await new Promise((resolve) => { server = app.listen(8791, resolve); });
+    await new Promise((resolve) => { server = app.listen(0, resolve); });
+    baseUrl = `http://localhost:${server.address().port}`;
 
-    const res = await fetch('http://localhost:8791/api/kitchen/login', {
+    const res = await fetch(`${baseUrl}/api/kitchen/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ passphrase: 'rusty-lake-1932' }),

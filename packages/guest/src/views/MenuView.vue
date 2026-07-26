@@ -5,7 +5,7 @@ import { useMenuStore } from '../stores/menu.js';
 import { useUnlockStore } from '../stores/unlock.js';
 import { useCartStore } from '../stores/cart.js';
 import { useToastStore } from '../stores/toast.js';
-import { CATEGORIES, money } from '@rustylake/shared/constants';
+import { money } from '@rustylake/shared/constants';
 import { SFX } from '@rustylake/shared/sfx';
 import AppNavbar from '../components/AppNavbar.vue';
 import RlIcon from '../components/RlIcon.vue';
@@ -19,8 +19,8 @@ const toast = useToastStore();
 
 const currentCat = computed(() => route.params.cat || 'signature');
 
-/** 当前可见的分类（解锁前隐藏 owl） */
-const visibleCats = computed(() => CATEGORIES.filter((c) => !c.secret || unlock.unlocked));
+/** 当前可见的分类（服务端顺序为准；解锁前隐藏 secret 分类） */
+const visibleCats = computed(() => menu.categories.filter((c) => !c.secret || unlock.unlocked));
 
 /** 当前分类元信息；若未解锁却访问 owl，回退到 signature */
 const catMeta = computed(() => {
@@ -61,11 +61,12 @@ watch(
   (v) => menu.load(v),
 );
 
-// 访问 owl 却未解锁 → 跳回 signature
+// 访问 secret 分类却未解锁 → 跳回 signature
 watch(
-  currentCat,
-  (c) => {
-    if (c === 'owl' && !unlock.unlocked) router.replace('/menu/signature');
+  [currentCat, () => menu.categories],
+  ([c]) => {
+    const meta = menu.categories.find((x) => x.key === c);
+    if (meta?.secret && !unlock.unlocked) router.replace('/menu/signature');
   },
   { immediate: true },
 );
@@ -75,7 +76,7 @@ watch(
   <section class="view">
     <AppNavbar />
 
-    <div v-if="catMeta && catMeta.key === 'owl'" class="owl-banner">
+    <div v-if="catMeta && catMeta.secret" class="owl-banner">
       <RlIcon name="owl" :size="48" />
       <div>
         <div class="owl-banner__title">猫头鹰先生的私藏</div>

@@ -2,7 +2,8 @@
  * seed.js —— 初始化菜单数据
  *
  * 用法：npm --workspace @rustylake/server run seed
- * 幂等：已存在的菜品会 ON CONFLICT 跳过（不覆盖）
+ * 幂等：已存在的分类/菜品会跳过（不覆盖后台的修改）
+ * 强制覆盖回种子数据：npm --workspace @rustylake/server run seed -- --force
  */
 
 import 'dotenv/config';
@@ -314,23 +315,34 @@ const DISHES = [
 
 function seed() {
   const db = getDb();
-  const now = Date.now();
+  const force = process.argv.includes('--force');
 
-  const insertCat = db.prepare(`
-    INSERT INTO categories (key, label, subtitle, sort_order, is_secret)
-    VALUES (@key, @label, @subtitle, @sort_order, @is_secret)
-    ON CONFLICT(key) DO UPDATE SET
-      label=excluded.label, subtitle=excluded.subtitle,
-      sort_order=excluded.sort_order, is_secret=excluded.is_secret
-  `);
-  const insertDish = db.prepare(`
-    INSERT INTO dishes (id, name, category, price, tag, icon, descp, story, is_secret, sort_order, is_active)
-    VALUES (@id, @name, @category, @price, @tag, @icon, @descp, @story, @is_secret, @sort_order, 1)
-    ON CONFLICT(id) DO UPDATE SET
-      name=excluded.name, category=excluded.category, price=excluded.price,
-      tag=excluded.tag, icon=excluded.icon, descp=excluded.descp, story=excluded.story,
-      is_secret=excluded.is_secret, sort_order=excluded.sort_order
-  `);
+  // 默认 OR IGNORE：不覆盖后台改过的数据；--force 才回写种子数据
+  const insertCat = force
+    ? db.prepare(`
+        INSERT INTO categories (key, label, subtitle, sort_order, is_secret)
+        VALUES (@key, @label, @subtitle, @sort_order, @is_secret)
+        ON CONFLICT(key) DO UPDATE SET
+          label=excluded.label, subtitle=excluded.subtitle,
+          sort_order=excluded.sort_order, is_secret=excluded.is_secret
+      `)
+    : db.prepare(`
+        INSERT OR IGNORE INTO categories (key, label, subtitle, sort_order, is_secret)
+        VALUES (@key, @label, @subtitle, @sort_order, @is_secret)
+      `);
+  const insertDish = force
+    ? db.prepare(`
+        INSERT INTO dishes (id, name, category, price, tag, icon, descp, story, is_secret, sort_order, is_active)
+        VALUES (@id, @name, @category, @price, @tag, @icon, @descp, @story, @is_secret, @sort_order, 1)
+        ON CONFLICT(id) DO UPDATE SET
+          name=excluded.name, category=excluded.category, price=excluded.price,
+          tag=excluded.tag, icon=excluded.icon, descp=excluded.descp, story=excluded.story,
+          is_secret=excluded.is_secret, sort_order=excluded.sort_order
+      `)
+    : db.prepare(`
+        INSERT OR IGNORE INTO dishes (id, name, category, price, tag, icon, descp, story, is_secret, sort_order, is_active)
+        VALUES (@id, @name, @category, @price, @tag, @icon, @descp, @story, @is_secret, @sort_order, 1)
+      `);
 
   const tx = db.transaction(() => {
     for (const c of CATEGORIES) insertCat.run(c);

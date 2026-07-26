@@ -1,7 +1,6 @@
 import { defineStore } from 'pinia';
 import { useUnlockStore } from './unlock.js';
 import { useMenuStore } from './menu.js';
-import { CATEGORIES } from '@rustylake/shared/constants';
 
 /**
  * 键盘快捷键 store（迁移自 Phase 1）
@@ -61,7 +60,9 @@ export const useKbdStore = defineStore('kbd', () => {
     const parts = path.split('/').filter(Boolean);
     if (parts[0] !== 'menu') return;
     const unlock = useUnlockStore();
-    const cats = CATEGORIES.filter((c) => !c.secret || unlock.unlocked);
+    const menu = useMenuStore();
+    const cats = menu.categories.filter((c) => !c.secret || unlock.unlocked);
+    if (!cats.length) return;
     const cur = cats.findIndex((c) => c.key === (parts[1] || 'signature'));
     const idx = cur < 0 ? 0 : cur;
     const next = key === 'ArrowRight' ? (idx + 1) % cats.length : (idx - 1 + cats.length) % cats.length;
